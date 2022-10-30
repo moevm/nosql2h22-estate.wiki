@@ -159,7 +159,7 @@ db.houses.insert_many([{
     "areaBasement": areaBasement
 }])
 ```
-- Запрос на обновление данных об доме (добавление информации о соседях-узлах)
+- Запрос на обновление данных об доме (добавление информации о наличии аварийности)
 ```python
 db.houses.update_one(
     {"_id": id}, 
@@ -340,3 +340,34 @@ houseNumber | Дом | INT | 4 bytes
   - Вес таблицы: 832428 bytes
 
 **Итого:** 23,9 MB
+
+## Запросы
+
+- Запрос на вывод адреса домов
+```sql
+SELECT district, street, housing, `character` FROM House RIGHT JOIN Street ON House.street_id = street.street_id RIGHT JOIN District ON Street.district_id = District.district_id;
+```
+
+- Запрос на обновление данных об доме (добавление информации о наличии аварийности)
+```sql
+SELECT house_id, hasAccident FROM House;
+UPDATE House SET hasAccident = true WHERE house_id=3;
+SELECT house_id, hasAccident FROM House;
+```
+ 
+- Запрос на обновление данных о доме по его id (добавление информации о реконструкции)
+```sql
+SELECT house_id, yearReconstruct FROM House;
+UPDATE House SET yearReconstruct = 2022 WHERE house_id=3;
+SELECT house_id, yearReconstruct FROM House;
+```
+ 
+- Запрос для поиска домов, построенных после 1990 года.
+```sql
+SELECT district, street, housing, `character`, yearBuild FROM House JOIN Street ON House.street_id = street.street_id JOIN District ON Street.district_id = District.district_id WHERE House.yearBuild > 1990;
+```
+
+- Запрос для подсчета кол-ва аварийных домов с id не равным определенному, имеющих определенный год строения.
+```sql
+SELECT district, street, housing, `character`, yearBuild, house_id FROM House JOIN Street ON House.street_id = street.street_id JOIN District ON Street.district_id = District.district_id WHERE House.yearBuild = 1970 AND House.house_id != 4;
+```
