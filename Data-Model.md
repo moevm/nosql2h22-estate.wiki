@@ -1,6 +1,6 @@
 # Описание нереляционной модели данных
 ## Графическое представление 
-![](https://i.imgur.com/07I0GRB.png)
+<img src="https://i.imgur.com/B21GCWR.png" alt="nonSqlDB"/>
 
 ## Подробное описание
 БД содержит одну коллекцию "Houses"
@@ -8,7 +8,8 @@
 - "Название поля" - Описание поля
 - _id - Номер
 - street - Улица
-- houseNumber - Дом
+- houseNumber - Номер дома
+- houseFractionNumber - Дробный номер дома
 - housing - Корпус
 - character - Литера
 - entrance - Парадная
@@ -59,15 +60,16 @@
 
 Название поля | Тип данных | Размер данных
 --- | --- | ---
-_id | ObjectId | 12 bytes
-street | UTF-8 String | 4 * 64 = 256 bytes
+house_id | ObjectId | 12 bytes
+street | UTF-8 String | 2 * 64 = 128 bytes
 houseNumber | Array[Int32] | 12 bytes в среднем (среднее кол-во 1)
+houseFractionNumber | Int32 | 4 bytes
 housing | Int32 | 4 bytes
-character | UTF-8 String | 4 * 32 = 128 bytes
-entrance | Array[Int32] | 19 bytes в среднем (среднее кол-во 2)
-district | UTF-8 String | 4 * 32 = 128 bytes
+character | UTF-8 String | 2 * 32 = 64 bytes
+district | UTF-8 String | 2 * 32 = 64 bytes
 commune | Array[Object] | 75 bytes в среднем (среднее кол-во 2)
-series | UTF-8 String | 4 * 16 = 64 bytes
+flat | Array[Object] | 75 bytes в среднем (среднее кол-во 2)
+series | UTF-8 String | 2 * 16 = 32 bytes
 yearBuild | Int32 | 4 bytes
 yearReconstruct | Int32 | 4 bytes
 areaHouse | Float | 4 bytes
@@ -86,7 +88,6 @@ hasCentralHotWaterWood | Boolean | 1 bytes
 hasCentralElectricity | Boolean | 1 bytes
 hasCentralGas | Boolean | 1 bytes
 hasChute | Boolean | 1 bytes
-flat | Array[Object] | 75 bytes в среднем (среднее кол-во 2)
 nonCommuneRooms | Array[Int32] | 19 bytes в среднем (среднее кол-во 2)
 functionalCount | Int32 | 4 bytes
 yearLiftBuild | Int32 | 4 bytes
@@ -94,17 +95,17 @@ yearLiftReconstruct | Int32 | 4 bytes
 yearLiftUpgrade | Int32 | 4 bytes
 areaCleaning | Float | 4 bytes
 tapDate | Date | 8 bytes
-mcName | UTF-8 String | 4 * 64 = 256 bytes
+mcName | UTF-8 String | 2 * 64 = 128 bytes
 hasAccident | Boolean | 1 bytes
 capitalRepairDates | Array[Int32] | 26 bytes в среднем (среднее кол-во 3)
-workTypes | Array[UTF-8 String[64]] | 782 bytes в среднем (среднее кол-во 3)
+workTypes | Array[UTF-8 String[64]] | 549 bytes в среднем (среднее кол-во 3)
 countChute | Int32 | 4 bytes
 areaMetalRoof | Float | 4 bytes
 countLift | Int32 | 4 bytes
 countIntercom | Int32 | 4 bytes
 areaBasement | Float | 4 bytes
 
-Средний объем узла V = 1950 bytes
+Средний объем узла V = 1349 bytes
 
 ## Запросы
 - Запрос на добавление узлов
@@ -192,4 +193,105 @@ db.houses.count_documents({
 
 # Аналогичная реляционная модель
 ## Графическое представление
-![](https://i.imgur.com/fxsEl5n.png)
+<img src="https://i.imgur.com/IcB7aLl.png" alt="sqlDB" width="1200"/>
+
+## Подробное описание
+- Таблица "House"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+house_id | ID дома | UUID | 16 bytes
+street | Улица | TEXT | 2 * 64 = 128 bytes
+housing | Корпус | INT | 4 bytes
+character | Литера | TEXT | 2 * 32 = 64 bytes
+series | Серия, тип проекта | TEXT | 2 * 16 = 32 bytes
+houseFractionNumber | Дробный номер дома | Int32 | 4 bytes
+yearBuild | Год постройки | INT | 4 bytes
+yearReconstruct | Год проведения реконструкции | INT | 4 bytes
+areaHouse | Общая площадь здания, м2 | FLOAT | 4 bytes
+areaLiving | Площадь жилых помещений, м2 |  FLOAT | 4 bytes
+areaFunctional | Площадь нежилых помещений функционального назначения, м2 | FLOAT | 4 bytes
+countLadder | Число лестниц | INT | 4 bytes
+countFloor | Число этажей | INT | 4 bytes
+countLiving | Количество проживающих | INT | 4 bytes
+areaAttic | Площадь мансард, м2 | FLOAT | 4 bytes
+hasCentalHeating | Центральное отопление | ENUM | 1 bytes
+hasAutonomousBoiler | Автономная котельная | ENUM | 1 bytes
+hasFurnanceHeating | Печное отопление | ENUM | 1 bytes
+hasCentralHotWater | Центральное горячее водоснабжение | ENUM | 1 bytes
+hasCentalHotWaterGas | Горячее водоснабжение от газовых колонок | ENUM | 1 bytes
+hasCentralHotWaterWood | Горячее водоснабжение от дровяных колонок | ENUM | 1 bytes
+hasCentralElectricity | Центральное электроснабжение | ENUM | 1 bytes
+hasCentralGas | Центральное газоснабжение | ENUM | 1 bytes
+hasChute | Мусоропроводы | ENUM | 1 bytes
+functionalCount | Количество встроенных нежилых помещений | INT | 4 bytes
+yearLiftBuild | Год ввода лифтов в эксплуатацию | INT | 4 bytes
+yearLiftReconstruct | Год реконструкции лифтов | INT | 4 bytes
+yearLiftUpgrade | Год модернизации лифтов | INT | 4 bytes
+areaCleaning | Общая площадь уборки придомовых территорий, м2 | FLOAT | 4 bytes
+tapDate | Дата составления ТЭП | Date | 8 bytes
+mc_id | Полное наименование управляющей компании | UUID | 16 bytes
+hasAccident | Аварийность | ENUM | 1 bytes
+countChute | Количество стволов мусоропровода | INT | 4 bytes
+areaMetalRoof | Площадь металлической кровли | FLOAT | 4 bytes
+countLift | Общее количество лифтов | INT | 4 bytes
+countIntercom | Количество ПЗУ | INT | 4 bytes
+areaBasement | Площадь подвалов, м2 | FLOAT | 4 bytes
+
+- Таблица "District"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+district_id | ID района | UUID | 16 bytes
+street_id | ID улицы | UUID | 16 bytes
+district | Название района | TEXT | 2 * 32 = 64 bytes
+
+- Таблица "Street"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+street_id | ID района | UUID | 16 bytes
+house_id | ID улицы | UUID | 16 bytes
+street | Улица | TEXT | 2 * 64 = 128 bytes
+
+- Таблица "Company"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+mc_id | ID района | UUID | 16 bytes
+mcName | ID улицы | TEXT | 2 * 64 = 128 bytes
+
+- Таблица "Flat"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+flat_id | ID таблицы | UUID | 16 bytes
+house_id | ID дома | UUID | 16 bytes
+roomsCount | Количество комнат | INT | 4 bytes
+count | Количество квартир с данным количеством комнат | INT | 4 bytes
+
+- Таблица "Commune"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+commune_id | ID таблицы | UUID | 16 bytes
+house_id | ID дома | UUID | 16 bytes
+roomsCount | Количество комнат | INT | 4 bytes
+count | Количество квартир с данным количеством комнат | INT | 4 bytes
+
+- Таблица "CapitalRepair"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+capitalRepair_id | ID капитального ремонта | UUID | 16 bytes
+house_id | ID дома | UUID | 16 bytes
+workType | Виды работ | TEXT | 2 * 64 = 128 bytes
+capitalRepairDate | Год проведения капитального ремонта | INT | 4 bytes
+
+- Таблица "HouseNumber"
+
+Название поля | Описание поля | Тип поля | Вес поля
+--- | --- | --- | ---
+houseNumber_id | ID номера дома | UUID | 16 bytes
+house_id | ID дома | UUID | 16 bytes
+houseNumber | Дом | INT | 4 bytes
