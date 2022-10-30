@@ -207,7 +207,7 @@ street | Улица | TEXT | 2 * 64 = 128 bytes
 housing | Корпус | INT | 4 bytes
 character | Литера | TEXT | 2 * 32 = 64 bytes
 series | Серия, тип проекта | TEXT | 2 * 16 = 32 bytes
-houseFractionNumber | Дробный номер дома | Int32 | 4 bytes
+houseFractionNumber | Дробный номер дома | INT | 4 bytes
 yearBuild | Год постройки | INT | 4 bytes
 yearReconstruct | Год проведения реконструкции | INT | 4 bytes
 areaHouse | Общая площадь здания, м2 | FLOAT | 4 bytes
