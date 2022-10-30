@@ -56,7 +56,8 @@
 - areaBasement - Площадь подвалов, м2
 
 ## Оценка объема
-Коллекция "Houses":
+
+### Коллекция "Houses":
 
 Название поля | Тип данных | Размер данных
 --- | --- | ---
@@ -198,7 +199,7 @@ db.houses.count_documents({
 <img src="https://i.imgur.com/IcB7aLl.png" alt="sqlDB" width="1200"/>
 
 ## Описание оценка объема
-- Таблица "House"
+### Таблица "House"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
@@ -240,7 +241,7 @@ countLift | Общее количество лифтов | INT | 4 bytes
 countIntercom | Количество ПЗУ | INT | 4 bytes
 areaBasement | Площадь подвалов, м2 | FLOAT | 4 bytes
 
-- Таблица "District"
+### Таблица "District"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
@@ -248,7 +249,7 @@ district_id | ID района | UUID | 16 bytes
 street_id | ID улицы | UUID | 16 bytes
 district | Название района | TEXT | 2 * 32 = 64 bytes
 
-- Таблица "Street"
+### Таблица "Street"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
@@ -256,14 +257,14 @@ street_id | ID района | UUID | 16 bytes
 house_id | ID улицы | UUID | 16 bytes
 street | Улица | TEXT | 2 * 64 = 128 bytes
 
-- Таблица "Company"
+### Таблица "Company"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
 mc_id | ID района | UUID | 16 bytes
 mcName | ID улицы | TEXT | 2 * 64 = 128 bytes
 
-- Таблица "Flat"
+### Таблица "Flat"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
@@ -272,7 +273,7 @@ house_id | ID дома | UUID | 16 bytes
 roomsCount | Количество комнат | INT | 4 bytes
 count | Количество квартир с данным количеством комнат | INT | 4 bytes
 
-- Таблица "Commune"
+### Таблица "Commune"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
@@ -281,7 +282,7 @@ house_id | ID дома | UUID | 16 bytes
 roomsCount | Количество комнат | INT | 4 bytes
 count | Количество квартир с данным количеством комнат | INT | 4 bytes
 
-- Таблица "CapitalRepair"
+### Таблица "CapitalRepair"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
@@ -290,7 +291,7 @@ house_id | ID дома | UUID | 16 bytes
 workType | Виды работ | TEXT | 2 * 64 = 128 bytes
 capitalRepairDate | Год проведения капитального ремонта | INT | 4 bytes
 
-- Таблица "HouseNumber"
+### Таблица "HouseNumber"
 
 Название поля | Описание поля | Тип поля | Вес поля
 --- | --- | --- | ---
@@ -343,31 +344,35 @@ houseNumber | Дом | INT | 4 bytes
 
 ## Запросы
 
-- Запрос на вывод адреса домов
+### Запрос на вывод адреса домов
 ```sql
 SELECT district, street, housing, `character` FROM House RIGHT JOIN Street ON House.street_id = street.street_id RIGHT JOIN District ON Street.district_id = District.district_id;
 ```
+*Количество запросов: 1*
 
-- Запрос на обновление данных об доме (добавление информации о наличии аварийности)
+### Запрос на обновление данных об доме (добавление информации о наличии аварийности)
 ```sql
-SELECT house_id, hasAccident FROM House;
 UPDATE House SET hasAccident = true WHERE house_id=3;
-SELECT house_id, hasAccident FROM House;
 ```
+*Количество запросов: 1*
  
-- Запрос на обновление данных о доме по его id (добавление информации о реконструкции)
+### Запрос на обновление данных о доме по его id (добавление информации о реконструкции)
 ```sql
-SELECT house_id, yearReconstruct FROM House;
 UPDATE House SET yearReconstruct = 2022 WHERE house_id=3;
-SELECT house_id, yearReconstruct FROM House;
 ```
+*Количество запросов: 1*
  
-- Запрос для поиска домов, построенных после 1990 года.
+### Запрос для поиска домов, построенных после 1990 года.
 ```sql
 SELECT district, street, housing, `character`, yearBuild FROM House JOIN Street ON House.street_id = street.street_id JOIN District ON Street.district_id = District.district_id WHERE House.yearBuild > 1990;
 ```
+*Количество запросов: 1*
 
-- Запрос для подсчета кол-ва аварийных домов с id не равным определенному, имеющих определенный год строения.
+### Запрос для подсчета кол-ва аварийных домов с id не равным определенному, имеющих определенный год строения.
 ```sql
 SELECT district, street, housing, `character`, yearBuild, house_id FROM House JOIN Street ON House.street_id = street.street_id JOIN District ON Street.district_id = District.district_id WHERE House.yearBuild = 1970 AND House.house_id != 4;
 ```
+*Количество запросов: 1*
+
+# Вывод
+Для данной БД реализация в MongoDB "выигрывает" реализацию в SQL по скорости запросов: несмотря на то, что каждый из примеров требует 1 запрос, из-за медленных `JOIN`'ов в SQL, NoSQL реализация оказывается быстрее. Однако БД занимает больше памяти, в основном из-за того, что каждый документ с домом имеет поля `mcName` и `street` занимающие суммарно 256 байт, а в реляционной базе данных за счет использования таблиц `street` и `company` удается сэкономить по 96 байт за каждый дубликат поля. Тем не менее, разница в весе между базами данных невелика, и компенсируется скоростью и простотой запросов.
