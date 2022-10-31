@@ -350,6 +350,27 @@ houseNumber | Дом | INT | 4 bytes
 
 ## Запросы
 
+### Запрос на ввод данных о доме
+```sql
+INSERT into Company values (1, 'ЮжДомСтрой');
+INSERT into District values (1, 'Фрунзенский');
+INSERT into Street values (1, 1, 'Дунайский пр.');
+INSERT into House values (1, 1, 1, 'А','Индивидуальный', 1970, 1980,
+                          500.0, 400.0, 0.0, 2, 2, 45,
+                          1, 34, true, false, false, true,
+                          false, false, true, true, false, 1,
+                          1980, 1970, 1975, 200.0, '2004-12-12', true,
+                          4, 585.4, 4, 2, 170.0);
+ 
+INSERT into Flat values (1, 1, 2, 36);
+ 
+INSERT into CapitalRepair values (1, 1, 'Очистка и антисептирование древесины', 2008);
+ 
+INSERT into HouseNumber values (1, 1, 38);
+```
+
+*Количество запросов: 7*
+
 ### Запрос на вывод адреса домов
 ```sql
 SELECT district, street, housing, `character` FROM House RIGHT JOIN Street ON House.street_id = street.street_id RIGHT JOIN District ON Street.district_id = District.district_id;
