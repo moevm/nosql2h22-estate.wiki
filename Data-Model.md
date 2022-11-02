@@ -107,9 +107,10 @@ countIntercom | Int32 | 4 bytes
 areaBasement | Float | 4 bytes
 
 - Средний объем документа с домом: V = 1349 bytes
-- Количество многоквартирных домов в Санкт-Петербурге: N = 23124
-- Объем базы данных - 29,7 MB
-- Избыточность выражается в дубликатах mcName, street, workTypes - (23124 * 1349 bytes)/(23124 * 1349 bytes - ((23124-3751) * 128 bytes + (23124-1617) * 128 bytes + (23124 * 3 - 938) * 128 bytes)) = 1.8
+- Количество многоквартирных домов в Санкт-Петербурге: N = 23123
+- Объем базы данных - N*V = 29,7 MB
+- Избыточность выражается в дубликатах mcName, street, workTypes - (23123 * 1349 bytes)/(23123 * 1349 bytes - ((23123-3751) * 128 bytes + (23123-1617) * 128 bytes + (23124 * 3 - 938) * 128 bytes)) = 1.8
+- Общая формула избыточности (при 83.8% дубликатов mcName, 93% дубликатов street, 98.65% дубликатов типов работ) - N*1349/(N*1349 - N*0.838*128 + N*0.93*128 + 3*N*0.9865*128)=1.8
 
 *Так как всего существуют 3751 управляющая компания, 1617 улиц и 938 уникальных типов работ*
 
@@ -117,56 +118,54 @@ areaBasement | Float | 4 bytes
 - Запрос на добавление узлов
 ```python
 db.houses.insert_many([{
-    "_id": id,
-    "street": street,
-    "houseNumber": houseNumber,
-    "housing": housing,
-    "character": character,
-    "entrance": entrance,
-    "district": district,
-    "commune": commune,
-    "series": series,
-    "yearBuild": yearBuild,
-    "yearReconstruct": yearReconstruct,
-    "areaHouse": areaHouse,
-    "areaLiving": areaLiving,
-    "areaFunctional": areaFunctional,
-    "countLadder": countLadder,
-    "countFloor": countFloor,
-    "countLiving": countLiving,
-    "areaAttic": areaAttic,
-    "hasCentalHeating": hasCentalHeating,
-    "hasAutonomousBoiler": hasAutonomousBoiler,
-    "hasFurnanceHeating": hasFurnanceHeating,
-    "hasCentralHotWater": hasCentralHotWater,
-    "hasCentalHotWaterGas": hasCentalHotWaterGas,
-    "hasCentralHotWaterWood": hasCentralHotWaterWood,
-    "hasCentralElectricity": hasCentralElectricity,
-    "hasCentralGas": hasCentralGas,
-    "hasChute": hasChute,
-    "flat": flat,
-    "nonCommuneRooms": nonCommuneRooms,
-    "functionalCount": functionalCount,
-    "yearLiftBuild": yearLiftBuild,
-    "yearLiftReconstruct": yearLiftReconstruct,
-    "yearLiftUpgrade": yearLiftUpgrade,
-    "areaCleaning": areaCleaning,
-    "tapDate": tapDate,
-    "mcName": mcName,
-    "hasAccident": hasAccident,
-    "capitalRepairDates": capitalRepairDates,
+    "_id": 1,
+    "street": "Дунайский пр.",
+    "houseNumber": 36,
+    "housing": 1,
+    "character": "A",
+    "district": "Фрунзенский",
+    "commune": Null,
+    "series": "600.11",
+    "yearBuild": 2001,
+    "yearReconstruct": null,
+    "areaHouse": 10425.4,
+    "areaLiving": 9017.7,
+    "areaFunctional": null,
+    "countLadder": 4,
+    "countFloor": 10,
+    "countLiving": 288,
+    "areaAttic": null,
+    "hasCentalHeating": true,
+    "hasAutonomousBoiler": false,
+    "hasFurnanceHeating": false,
+    "hasCentralHotWater": true,
+    "hasCentalHotWaterGas": false,
+    "hasCentralHotWaterWood": false,
+    "hasCentralElectricity": true,
+    "hasCentralGas": false,
+    "hasChute": true,
+    "flat": [{roomsCount: 1, count: 40}, {roomsCount: 2, count: 42}, {roomsCount: 3, count: 78}],
+    "functionalCount": null,
+    "yearLiftBuild": 2001,
+    "yearLiftReconstruct": null,
+    "yearLiftUpgrade": null,
+    "areaCleaning": 3558,
+    "tapDate": datetime(2012, 12, 27),
+    "mcName": "ЮжДомСтрой",
+    "hasAccident": false,
+    "capitalRepairDates": null,
     "workTypes": workTypes,
-    "countChute": countChute,
+    "countChute": 4,
     "areaMetalRoof": areaMetalRoof,
-    "countLift": countLift,
-    "countIntercom": countIntercom,
-    "areaBasement": areaBasement
+    "countLift": 4,
+    "countIntercom": 4,
+    "areaBasement": 1206.5
 }])
 ```
 - Запрос на обновление данных об доме (добавление информации о наличии аварийности)
 ```python
 db.houses.update_one(
-    {"_id": id}, 
+    {"_id": 1}, 
     {
         "$set": {"hasAccident": True}
     }
@@ -175,7 +174,7 @@ db.houses.update_one(
 - Запрос на обновление данных о доме по его id (добавление информации о реконструкции)
 ```python
 db.houses.update_one({
-    '_id': id,
+    '_id': 1,
     {
         "$set": {"yearReconstruct": 2022}
     }
@@ -184,14 +183,14 @@ db.houses.update_one({
 - Запрос для поиска домов, построенных после 1990 года.
 ```python
 db.houses.find({
-    'yearBuild': {'$gt': yearBuild}
+    'yearBuild': {'$gt': 1998}
 })
 ```
 - Запрос для подсчета кол-ва аварийных домов с id не равным определенному, имеющих определенный год строения.
 ```python
 db.houses.count_documents({
-    '_id': {'$ne': id},
-    'yearBuild': yearBuild,
+    '_id': {'$ne': 1},
+    'yearBuild': 1998,
     'hasAccident': True
 })
 ```
@@ -347,6 +346,10 @@ houseNumber | Дом | INT | 4 bytes
 
 - Избыточность выражается дублированием проведенных работ:
 24447566  / (24447566  - (69372-938) * 128 bytes) = 1.5
+- Количество многоквартирных домов: N = 23123
+- Средний вес записи о многоквартирном доме: V = 1057 bytes
+- Вес базы данных: N * V = 23.3 MB
+- Общая формула избыточности (при дублировании проведенных работ 98.64%): (N*1057)/(N*1057 - 3*N*0.9864*128) = 1.5
 
 ## Запросы
 
